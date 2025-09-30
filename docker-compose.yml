@@ -1,0 +1,20 @@
+services:
+  de:
+    build:
+      context: ./src/data_engineering
+      dockerfile: Dockerfile.de
+    image: gs-de
+    volumes:
+      - ./data:/data
+    command: ["python","/app/src/node.py","/data/raw/iris.csv","/data/intermediate","0.8"]
+
+  ds:
+    build:
+      context: ./src/data_science
+      dockerfile: Dockerfile.ds
+    image: gs-ds
+    depends_on:
+      - de
+    volumes:
+      - ./data:/data
+    command: ["python","/app/src/node.py","/data/intermediate","/data/final","1000","0.1"]
